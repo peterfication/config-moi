@@ -196,6 +196,13 @@
     ]
   },
   {
+    "name": "tinycast",
+    "type": "cask",
+    "versions": [
+      "0.17.0"
+    ]
+  },
+  {
     "name": "xnviewmp",
     "type": "cask",
     "versions": [

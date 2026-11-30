@@ -1,0 +1,34 @@
+{
+  "quicklinks" : [
+    {
+      "createdAt" : "2026-11-30T10:44:02Z",
+      "id" : "7B055A45-72AA-4E9B-93D1-79C5CF3BF104",
+      "isEnabled" : true,
+      "link" : "https:\/\/dict.leo.org\/german-english\/{argument}",
+      "name" : "DE Leo",
+      "openWithBundleID" : "org.mozilla.firefox",
+      "showsInRootSearch" : true
+    },
+    {
+      "createdAt" : "2026-11-30T10:47:51Z",
+      "iconSymbol" : "globe",
+      "id" : "26D0A468-4226-482E-AF52-0E2B97665E6A",
+      "isEnabled" : true,
+      "link" : "https:\/\/dict.leo.org\/spanisch-deutsch\/{argument}",
+      "name" : "DS Leo",
+      "openWithBundleID" : "org.mozilla.firefox",
+      "showsInRootSearch" : true
+    },
+    {
+      "createdAt" : "2026-11-30T10:49:20Z",
+      "iconSymbol" : "chevron.left.forwardslash.chevron.right",
+      "id" : "3555BA69-F79B-487D-88B2-D20AECC2CCDF",
+      "isEnabled" : true,
+      "link" : "https:\/\/github.com\/search?q={argument}&type=repositories",
+      "name" : "Github Repos",
+      "openWithBundleID" : "org.mozilla.firefox",
+      "showsInRootSearch" : true
+    }
+  ],
+  "version" : 1
+}
