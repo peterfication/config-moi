@@ -7,7 +7,7 @@ brew 'peterfication/num-peek/num-peek', trusted: true # Peek into *.npy files
 brew 'switchaudio-osx' # https://github.com/deweller/switchaudio-osx
 brew 'yt-dlp' # https://github.com/yt-dlp/yt-dlp
 
-cask 'alfred'
+cask 'alfred@5', pin: true
 cask 'eurkey-next' # https://eurkey-macos.eu/
 cask 'firefox'
 cask 'flux-app' # https://justgetflux.com/
