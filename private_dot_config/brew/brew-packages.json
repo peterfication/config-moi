@@ -154,6 +154,13 @@
     ]
   },
   {
+    "name": "stablebar",
+    "type": "cask",
+    "versions": [
+      "0.20.0"
+    ]
+  },
+  {
     "name": "stats",
     "type": "cask",
     "versions": [

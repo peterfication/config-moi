@@ -18,11 +18,12 @@ cask 'karabiner-elements'
 cask 'meetingbar' # https://github.com/leits/MeetingBar
 cask 'mqttx' # https://github.com/emqx/MQTTX
 cask 'spotify'
+cask 'stablebar' # https://github.com/stablebox/StableBar
 cask 'stats' # https://github.com/exelban/stats
 cask 'tableplus'
 cask 'tablepro' # https://github.com/TableProApp/TablePro
-cask 'thaw'
-cask 'tinycast'
+cask 'thaw' # https://github.com/thaw-app/Thaw
+cask 'tinycast' # https://github.com/abue-ammar/tinycast
 cask 'xnviewmp' # Image viewer
 
 # https://github.com/macos-fuse-t/fuse-t
