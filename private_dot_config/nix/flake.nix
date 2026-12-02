@@ -22,7 +22,7 @@
     pkgsUnstable = import nixpkgs-unstable {
       inherit system;
     };
-    configuration = { pkgs, ... }: {
+    configuration = { config, lib, pkgs, ... }: {
       nixpkgs.overlays = [
         (_final: prev: {
           # Work around a Darwin-specific direnv test failure at the pinned nixpkgs rev.
@@ -39,7 +39,9 @@
         pkgs.nerd-fonts.fira-code
       ];
       environment.shellAliases = shellAliases;
-      environment.variables = environmentVariables pkgs;
+      environment.variables = environmentVariables {
+        inherit pkgs pkgsUnstable;
+      };
 
       launchd.user.agents = loginItems {
         inherit pkgsUnstable;

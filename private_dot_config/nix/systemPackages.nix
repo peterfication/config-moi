@@ -8,6 +8,8 @@ with pkgs; [
   # See ~/.config/zsh/tools/postgresql.zsh for how to use these.
   postgresql_16
   postgresql_17
+  postgresql_18
+  pkgsUnstable.postgresql_19
   redis
 
   pkgsUnstable.aerospace # https://github.com/nikitabobko/AeroSpace
