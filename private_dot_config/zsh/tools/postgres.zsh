@@ -1,6 +1,19 @@
 # NOTE: PG1X_BIN is set in the system environmentVariables.nix
 PG_SERVER_OPTIONS='-c unix_socket_permissions=0700 -c listen_addresses=localhost -c logging_collector=off -c log_destination=stderr -c log_line_prefix=%m[%p]%q%u@%d'
 
+_s_pgc_db_recreate() {
+  local pg_bin="$1" pg_port="$2"
+  shift 2
+
+  if (( $# != 1 )) || [[ -z "$1" ]]; then
+    print -u2 'Expected exactly one database name.'
+    return 2
+  fi
+
+  "$pg_bin/dropdb" -h localhost -p "$pg_port" --if-exists -- "$1" &&
+    "$pg_bin/createdb" -h localhost -p "$pg_port" -- "$1"
+}
+
 # PostgreSQL 16
 export PG16_HOME="$HOME/.local/share/postgres16"
 export PG16_DATA="$PG16_HOME/data"
@@ -17,6 +30,9 @@ alias s-pgc16_service_restart='mkdir -p "$PG16_LOGDIR" "$PG16_RUNDIR" && "$PG16_
 alias s-pgc16_service_status='"$PG16_BIN/pg_ctl" -D "$PG16_DATA" status'
 alias s-pgc16_service_tail='tail -n 200 -f "$PG16_LOGFILE"'
 alias s-pgc16_ready='"$PG16_BIN/pg_isready" -h localhost -p "$PG16_PORT"'
+alias s-pgc16-db-create='"$PG16_BIN/createdb" -h localhost -p "$PG16_PORT"'
+alias s-pgc16-db-drop='"$PG16_BIN/dropdb" -h localhost -p "$PG16_PORT"'
+alias s-pgc16-db-recreate='_s_pgc_db_recreate "$PG16_BIN" "$PG16_PORT"'
 
 # PostgreSQL 17
 export PG17_HOME="$HOME/.local/share/postgres17"
@@ -34,6 +50,9 @@ alias s-pgc17_service_restart='mkdir -p "$PG17_LOGDIR" "$PG17_RUNDIR" && "$PG17_
 alias s-pgc17_service_status='"$PG17_BIN/pg_ctl" -D "$PG17_DATA" status'
 alias s-pgc17_service_tail='tail -n 200 -f "$PG17_LOGFILE"'
 alias s-pgc17_ready='"$PG17_BIN/pg_isready" -h localhost -p "$PG17_PORT"'
+alias s-pgc17-db-create='"$PG17_BIN/createdb" -h localhost -p "$PG17_PORT"'
+alias s-pgc17-db-drop='"$PG17_BIN/dropdb" -h localhost -p "$PG17_PORT"'
+alias s-pgc17-db-recreate='_s_pgc_db_recreate "$PG17_BIN" "$PG17_PORT"'
 
 # PostgreSQL 18
 export PG18_HOME="$HOME/.local/share/postgres18"
@@ -51,6 +70,9 @@ alias s-pgc18_service_restart='mkdir -p "$PG18_LOGDIR" "$PG18_RUNDIR" && "$PG18_
 alias s-pgc18_service_status='"$PG18_BIN/pg_ctl" -D "$PG18_DATA" status'
 alias s-pgc18_service_tail='tail -n 200 -f "$PG18_LOGFILE"'
 alias s-pgc18_ready='"$PG18_BIN/pg_isready" -h localhost -p "$PG18_PORT"'
+alias s-pgc18-db-create='"$PG18_BIN/createdb" -h localhost -p "$PG18_PORT"'
+alias s-pgc18-db-drop='"$PG18_BIN/dropdb" -h localhost -p "$PG18_PORT"'
+alias s-pgc18-db-recreate='_s_pgc_db_recreate "$PG18_BIN" "$PG18_PORT"'
 
 # PostgreSQL 19
 export PG19_HOME="$HOME/.local/share/postgres19"
@@ -68,3 +90,6 @@ alias s-pgc19_service_restart='mkdir -p "$PG19_LOGDIR" "$PG19_RUNDIR" && "$PG19_
 alias s-pgc19_service_status='"$PG19_BIN/pg_ctl" -D "$PG19_DATA" status'
 alias s-pgc19_service_tail='tail -n 200 -f "$PG19_LOGFILE"'
 alias s-pgc19_ready='"$PG19_BIN/pg_isready" -h localhost -p "$PG19_PORT"'
+alias s-pgc19-db-create='"$PG19_BIN/createdb" -h localhost -p "$PG19_PORT"'
+alias s-pgc19-db-drop='"$PG19_BIN/dropdb" -h localhost -p "$PG19_PORT"'
+alias s-pgc19-db-recreate='_s_pgc_db_recreate "$PG19_BIN" "$PG19_PORT"'
