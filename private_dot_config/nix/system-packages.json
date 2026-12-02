@@ -29,7 +29,7 @@
   },
   {
     "name": "bitwarden-cli",
-    "version": "2026.4.2"
+    "version": "2026.10.1"
   },
   {
     "name": "chezmoi",
@@ -45,7 +45,7 @@
   },
   {
     "name": "curl",
-    "version": "8.22.0"
+    "version": "8.23.0"
   },
   {
     "name": "darwin-help",
@@ -89,7 +89,7 @@
   },
   {
     "name": "docker",
-    "version": "29.9.1"
+    "version": "29.9.3"
   },
   {
     "name": "duckdb",
@@ -105,7 +105,7 @@
   },
   {
     "name": "eza",
-    "version": "0.23.4"
+    "version": "0.23.5"
   },
   {
     "name": "fd",
@@ -113,7 +113,7 @@
   },
   {
     "name": "ffmpeg",
-    "version": "8.1.2"
+    "version": "8.1.3"
   },
   {
     "name": "fpp",
@@ -141,7 +141,7 @@
   },
   {
     "name": "imagemagick",
-    "version": "7.1.2-32"
+    "version": "7.1.2-35"
   },
   {
     "name": "iterm2",
@@ -233,11 +233,11 @@
   },
   {
     "name": "postgresql",
-    "version": "16.15"
+    "version": "16.16"
   },
   {
     "name": "postgresql",
-    "version": "17.11"
+    "version": "17.12"
   },
   {
     "name": "procps",
@@ -245,11 +245,11 @@
   },
   {
     "name": "rclone",
-    "version": "1.75.2"
+    "version": "1.76.0"
   },
   {
     "name": "redis",
-    "version": "8.8.3"
+    "version": "8.8.4"
   },
   {
     "name": "resterm",
@@ -265,7 +265,7 @@
   },
   {
     "name": "samba",
-    "version": "4.23.10"
+    "version": "4.25.1"
   },
   {
     "name": "sshs",
@@ -301,7 +301,7 @@
   },
   {
     "name": "vim",
-    "version": "9.2.0541"
+    "version": "9.2.1252"
   },
   {
     "name": "wget",
@@ -313,7 +313,7 @@
   },
   {
     "name": "wireshark-qt",
-    "version": "4.6.9"
+    "version": "4.6.10"
   },
   {
     "name": "xld",
