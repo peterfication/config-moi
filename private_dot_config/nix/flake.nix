@@ -46,6 +46,18 @@
       };
 
       programs.zsh.enableCompletion = false;
+
+      # A long-lived terminal can pass nix-darwin's environment guard across rebuilds.
+      environment.etc.zshenv.text = lib.mkBefore ''
+        if [[ -o rcs && -z "''${__ETC_ZSHENV_SOURCED-}" &&
+              "''${__NIX_DARWIN_SET_ENVIRONMENT_DONE-}" != "${config.system.build.setEnvironment}" ]]; then
+          unset __NIX_DARWIN_SET_ENVIRONMENT_DONE
+        fi
+      '';
+      programs.zsh.shellInit = ''
+        export __NIX_DARWIN_SET_ENVIRONMENT_DONE="${config.system.build.setEnvironment}"
+      '';
+
       # Enable alternative shell support in nix-darwin.
       # programs.fish.enable = true;
 
