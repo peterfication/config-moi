@@ -470,6 +470,52 @@ checksum = "sha256:0679b4e17e5a3640efa9a02ae765a8e61b93a4ea0081baa7174b9fc5ef2f3
 url = "https://github.com/kopecmaciej/vi-sql/releases/download/v0.4.0/vi-sql_Windows_x86_64.zip"
 url_api = "https://api.github.com/repos/kopecmaciej/vi-sql/releases/assets/538188857"
 
+[[tools."github:laravel/cli-releases"]]
+version = "0.3.0"
+backend = "github:laravel/cli-releases"
+
+[tools."github:laravel/cli-releases"."platforms.linux-arm64"]
+checksum = "sha256:005faf367ee41acd30b39bf7e86654fa37474c67ad662ec86392e48932840525"
+url = "https://github.com/laravel/cli-releases/releases/download/v0.3.0/laravel-cli-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/laravel/cli-releases/releases/assets/817222209"
+provenance = "github-attestations"
+
+[tools."github:laravel/cli-releases"."platforms.linux-arm64-musl"]
+checksum = "sha256:005faf367ee41acd30b39bf7e86654fa37474c67ad662ec86392e48932840525"
+url = "https://github.com/laravel/cli-releases/releases/download/v0.3.0/laravel-cli-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/laravel/cli-releases/releases/assets/817222209"
+provenance = "github-attestations"
+
+[tools."github:laravel/cli-releases"."platforms.linux-x64"]
+checksum = "sha256:b9271c4f929a24875c915681fe0d004139e004d4d4ade95c743569066b98ce69"
+url = "https://github.com/laravel/cli-releases/releases/download/v0.3.0/laravel-cli-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/laravel/cli-releases/releases/assets/817222299"
+provenance = "github-attestations"
+
+[tools."github:laravel/cli-releases"."platforms.linux-x64-musl"]
+checksum = "sha256:6abf1302207c3dfecab6f2c9d22beb142792c2ced6d85f69659b4305a37ded31"
+url = "https://github.com/laravel/cli-releases/releases/download/v0.3.0/laravel-cli-x86_64-unknown-linux-musl.tar.xz"
+url_api = "https://api.github.com/repos/laravel/cli-releases/releases/assets/817222344"
+provenance = "github-attestations"
+
+[tools."github:laravel/cli-releases"."platforms.macos-arm64"]
+checksum = "sha256:5611cc5afbf8270480443ca2820927b683d0f2e656bd87774e8ee987a1dfd24d"
+url = "https://github.com/laravel/cli-releases/releases/download/v0.3.0/laravel-cli-aarch64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/laravel/cli-releases/releases/assets/817222177"
+provenance = "github-attestations"
+
+[tools."github:laravel/cli-releases"."platforms.macos-x64"]
+checksum = "sha256:25bbb13d242587d14ba32525305dd1b5ddf9f8804a6a0605f51676c3a27a6d61"
+url = "https://github.com/laravel/cli-releases/releases/download/v0.3.0/laravel-cli-x86_64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/laravel/cli-releases/releases/assets/817222231"
+provenance = "github-attestations"
+
+[tools."github:laravel/cli-releases"."platforms.windows-x64"]
+checksum = "sha256:701de5305a3f633240cedd51cc59b201abba891e51d7e4aae10f41c49dc44034"
+url = "https://github.com/laravel/cli-releases/releases/download/v0.3.0/laravel-cli-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/laravel/cli-releases/releases/assets/817222295"
+provenance = "github-attestations"
+
 [[tools."github:morantron/tmux-fingers"]]
 version = "2.7.1"
 backend = "github:morantron/tmux-fingers"
