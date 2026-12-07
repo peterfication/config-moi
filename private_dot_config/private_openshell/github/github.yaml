@@ -34,10 +34,10 @@ endpoints:
     protocol: rest
     enforcement: enforce
     rules:
-      - allow: { method: GET, path: "**" }
-      - allow: { method: HEAD, path: "**" }
-      - allow: { method: OPTIONS, path: "**" }
-      - allow: { method: POST, path: "/**/git-upload-pack" }
-      - allow: { method: POST, path: "/**/git-receive-pack" }
+      - allow: {method: GET, path: "**"}
+      - allow: {method: HEAD, path: "**"}
+      - allow: {method: OPTIONS, path: "**"}
+      - allow: {method: POST, path: "/**/git-upload-pack"}
+      - allow: {method: POST, path: "/**/git-receive-pack"}
 # git-remote-https is matched by its git ancestry
 binaries: [/usr/local/bin/gh, /usr/bin/git]

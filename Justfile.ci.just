@@ -34,12 +34,18 @@ ci-sh: ci-shell-format ci-shellcheck
 # Check shell scripts
 [group('ci')]
 ci-shellcheck:
-  mise exec -- shellcheck scripts/*.sh private_dot_local/bin/executable_* private_dot_config/*/executable_*.sh
+  just _ci-shell shellcheck
 
 # Check formatting of Shell scripts
 [group('ci')]
 ci-shell-format:
-  mise exec -- shfmt -w scripts/*.sh private_dot_local/bin/executable_* private_dot_config/*/executable_*.sh
+  just _ci-shell shfmt -w
+
+_ci-shell tool *args:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  mise exec -- shfmt --find=0 scripts/*.sh private_dot_local/bin private_dot_config/*/executable_*.sh |
+    xargs -0 -r mise exec -- {{tool}} {{args}}
 
 # Check TOML files
 [group('ci')]
