@@ -1,0 +1,360 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+	cat <<'EOF'
+Usage: coding-state-pull [options]
+
+Bring the coding folder in line with the YAML file written by
+coding-state-save:
+
+  1. Create missing folders and symlinks, and clone missing repositories
+     (with submodules), checking out the recorded branch when it exists on
+     the remote.
+  2. Fetch every existing repository and fast-forward its current branch to
+     its upstream. Branches without an upstream, detached HEADs and branches
+     that have diverged are fetched but left alone.
+
+Nothing is ever reset, rebased, stashed or deleted. Worktrees are not part of
+the state file and are left alone.
+
+Options:
+  -f, --file FILE  YAML file to read (default: $CODING_STATE_FILE or ~/coding.yml)
+  -j, --jobs N     Parallel clones/fetches (default: 8)
+      --no-clone   Do not clone missing repositories
+  -n, --dry-run    Show what would happen without changing anything
+  -h, --help       Show this help
+EOF
+}
+
+die() {
+	printf "coding-state-pull: %s\n" "$*" >&2
+	exit 1
+}
+
+require_command() {
+	command -v "$1" >/dev/null 2>&1 || die "missing required command: $1"
+}
+
+if [[ -t 1 ]]; then
+	GREEN="$(printf '\033[32m')"
+	YELLOW="$(printf '\033[33m')"
+	RED="$(printf '\033[31m')"
+	DIM="$(printf '\033[2m')"
+	RESET="$(printf '\033[0m')"
+else
+	GREEN="" YELLOW="" RED="" DIM="" RESET=""
+fi
+
+# Never block on a credential prompt; a failing repository is reported instead.
+export GIT_TERMINAL_PROMPT=0
+
+US=$'\x1f'
+
+state_dir=""
+job_counter=0
+
+# Record an outcome for the summary: created, cloned, updated, current, skipped, failed.
+record() {
+	local outcome="$1"
+	local path="$2"
+
+	job_counter=$((job_counter + 1))
+	printf "%s\t%s\n" "$outcome" "$path" >"$state_dir/$BASHPID.$job_counter"
+}
+
+# Print one block per repository so parallel jobs do not interleave lines.
+report() {
+	local color="$1"
+	local label="$2"
+	local path="$3"
+	local detail="${4:-}"
+	local text
+
+	text="$(printf "%s%-11s%s %s" "$color" "$label" "$RESET" "$path")"
+	if [[ -n "$detail" ]]; then
+		text+=$'\n'"$(printf "%s" "$detail" | sed "s/^/            ${DIM}/; s/\$/${RESET}/")"
+	fi
+	printf "%s\n" "$text"
+}
+
+is_repo() {
+	git -C "$1" rev-parse --show-toplevel 2>/dev/null | grep -qxF "$(cd "$1" && pwd -P)"
+}
+
+is_empty_dir() {
+	[[ -d "$1" && -z "$(ls -A "$1")" ]]
+}
+
+wait_for_slot() {
+	while [[ "$(jobs -rp | wc -l)" -ge "$max_jobs" ]]; do
+		wait -n || true
+	done
+}
+
+clone_repo() {
+	local path="$1"
+	local remote="$2"
+	local branch="$3"
+	local target="$root/$path"
+	local output
+	local note=""
+
+	if ! output="$(mkdir -p "$(dirname "$target")" &&
+		git clone --quiet --recurse-submodules "$remote" "$target" 2>&1)"; then
+		report "$RED" "failed" "$path" "git clone $remote"$'\n'"$output"
+		record failed "$path"
+		return
+	fi
+
+	if [[ -n "$branch" ]] &&
+		[[ "$(git -C "$target" symbolic-ref --short -q HEAD || true)" != "$branch" ]]; then
+		if git -C "$target" rev-parse --verify --quiet "refs/remotes/origin/$branch" >/dev/null; then
+			if ! output="$(git -C "$target" checkout --quiet --recurse-submodules "$branch" 2>&1)"; then
+				note="could not check out $branch: $output"
+			fi
+		else
+			note="branch $branch is not on the remote; left on the default branch"
+		fi
+	fi
+
+	report "$GREEN" "cloned" "$path" "$note"
+	record cloned "$path"
+}
+
+# Fetch and fast-forward the current branch to its upstream.
+pull_repo() {
+	local path="$1"
+	local remote="$2"
+	local target="$root/$path"
+	local output
+	local branch
+	local upstream
+	local before
+	local after
+	local actual_remote
+	local note=""
+
+	if [[ -n "$remote" ]]; then
+		actual_remote="$(git -C "$target" remote get-url origin 2>/dev/null || true)"
+		if [[ -n "$actual_remote" && "$actual_remote" != "$remote" ]]; then
+			note="origin is $actual_remote, the state file says $remote"
+		fi
+	fi
+
+	if [[ -n "$(git -C "$target" remote)" ]]; then
+		if ! output="$(git -C "$target" fetch --quiet --prune 2>&1)"; then
+			report "$RED" "failed" "$path" "git fetch"$'\n'"$output"
+			record failed "$path"
+			return
+		fi
+	fi
+
+	branch="$(git -C "$target" symbolic-ref --short -q HEAD || true)"
+	if [[ -z "$branch" ]]; then
+		report "$YELLOW" "skipped" "$path" "detached HEAD${note:+$'\n'$note}"
+		record skipped "$path"
+		return
+	fi
+	if ! upstream="$(git -C "$target" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null)"; then
+		report "$YELLOW" "skipped" "$path" "$branch has no upstream${note:+$'\n'$note}"
+		record skipped "$path"
+		return
+	fi
+
+	before="$(git -C "$target" rev-parse HEAD)"
+	if ! output="$(git -C "$target" -c advice.diverging=false merge --ff-only --quiet '@{upstream}' 2>&1)"; then
+		report "$RED" "failed" "$path" "$branch cannot fast-forward to $upstream"$'\n'"$output"
+		record failed "$path"
+		return
+	fi
+	after="$(git -C "$target" rev-parse HEAD)"
+
+	if [[ "$before" == "$after" ]]; then
+		[[ -z "$note" ]] || report "$YELLOW" "current" "$path" "$note"
+		record current "$path"
+	else
+		report "$GREEN" "updated" "$path" \
+			"$branch: $(git -C "$target" rev-list --count "$before..$after") new commit(s)${note:+$'\n'$note}"
+		record updated "$path"
+	fi
+}
+
+print_summary() {
+	local outcome
+	local path
+	local -A counts=()
+	local -a failed=()
+	local key
+	local line=""
+
+	while IFS=$'\t' read -r outcome path; do
+		counts["$outcome"]=$((${counts["$outcome"]:-0} + 1))
+		[[ "$outcome" != failed ]] || failed+=("$path")
+	done < <(cat "$state_dir"/* 2>/dev/null || true)
+
+	for key in created cloned updated current skipped failed; do
+		[[ -n "${counts[$key]:-}" ]] || continue
+		line+="${line:+, }${counts[$key]} $key"
+	done
+
+	printf "\n%s\n" "${line:-nothing to do}"
+	if [[ ${#failed[@]} -gt 0 ]]; then
+		printf "%sFailed:%s\n" "$RED" "$RESET"
+		printf "  %s\n" "${failed[@]}"
+		return 1
+	fi
+}
+
+main() {
+	local file="${CODING_STATE_FILE:-$HOME/coding.yml}"
+	local max_jobs=8
+	local clone=true
+	local dry_run=false
+	local root
+	local path remote branch link
+	local target
+	local started
+	local -a entries=()
+	local -a started_clones=()
+	local -a existing_repos=()
+	local entry
+
+	while [[ $# -gt 0 ]]; do
+		case "$1" in
+		-f | --file)
+			[[ $# -ge 2 ]] || die "$1 requires a value"
+			file="$2"
+			shift 2
+			;;
+		-j | --jobs)
+			[[ $# -ge 2 && "$2" =~ ^[1-9][0-9]*$ ]] || die "$1 requires a positive number"
+			max_jobs="$2"
+			shift 2
+			;;
+		--no-clone)
+			clone=false
+			shift
+			;;
+		-n | --dry-run)
+			dry_run=true
+			shift
+			;;
+		-h | --help)
+			usage
+			exit 0
+			;;
+		*)
+			die "unknown argument: $1"
+			;;
+		esac
+	done
+
+	require_command git
+	require_command yq
+
+	[[ -f "$file" ]] || die "state file does not exist: $file (run coding-state-save first)"
+
+	root="$(yq -r '.root // ""' "$file")"
+	[[ -n "$root" ]] || die "state file has no root: $file"
+	if [[ "$root" == \~ || "$root" == \~/* ]]; then
+		root="$HOME${root:1}"
+	fi
+
+	# Fields are joined with the ASCII unit separator: unlike a tab, it is not
+	# whitespace, so `read` keeps empty fields in place.
+	mapfile -t entries < <(
+		yq -r '.entries | sort_by(.path) | .[]
+			| [.path, .remote // "", .branch // "", .link // ""]
+			| join("'"$US"'")' "$file"
+	)
+
+	state_dir="$(mktemp -d)"
+	trap 'rm -rf "$state_dir"' EXIT
+
+	if [[ "$dry_run" == false ]]; then
+		mkdir -p "$root"
+	fi
+
+	# Phase 1: folders, symlinks and clones. Entries are sorted, so a repository
+	# comes before anything nested in it; a clone that lands inside another
+	# clone still in flight waits for that one to finish.
+	for entry in "${entries[@]}"; do
+		IFS="$US" read -r path remote branch link <<<"$entry"
+		[[ -n "$path" ]] || continue
+		target="$root/$path"
+
+		if [[ -n "$link" ]]; then
+			if [[ -e "$target" || -L "$target" ]]; then
+				continue
+			fi
+			if [[ "$dry_run" == true ]]; then
+				report "$GREEN" "would add" "$path" "symlink to $link"
+				continue
+			fi
+			mkdir -p "$(dirname "$target")"
+			ln -s "$link" "$target"
+			report "$GREEN" "created" "$path" "symlink to $link"
+			record created "$path"
+
+		elif [[ -n "$remote" ]]; then
+			if [[ -d "$target" ]] && ! is_empty_dir "$target"; then
+				if is_repo "$target"; then
+					existing_repos+=("$path$US$remote")
+				else
+					report "$YELLOW" "skipped" "$path" "exists but is not a Git repository"
+					record skipped "$path"
+				fi
+				continue
+			fi
+			if [[ -e "$target" && ! -d "$target" ]]; then
+				report "$YELLOW" "skipped" "$path" "exists but is not a folder"
+				record skipped "$path"
+				continue
+			fi
+			[[ "$clone" == true ]] || continue
+			if [[ "$dry_run" == true ]]; then
+				report "$GREEN" "would clone" "$path" "$remote${branch:+ ($branch)}"
+				continue
+			fi
+
+			for started in "${started_clones[@]}"; do
+				if [[ "$path" == "$started"/* ]]; then
+					wait
+					started_clones=()
+					break
+				fi
+			done
+			wait_for_slot
+			clone_repo "$path" "$remote" "$branch" &
+			started_clones+=("$path")
+
+		elif [[ ! -e "$target" ]]; then
+			if [[ "$dry_run" == true ]]; then
+				report "$GREEN" "would add" "$path" "folder"
+				continue
+			fi
+			mkdir -p "$target"
+			report "$GREEN" "created" "$path" "folder"
+			record created "$path"
+		fi
+	done
+	wait
+
+	# Phase 2: fetch and fast-forward existing repositories in parallel.
+	for entry in "${existing_repos[@]}"; do
+		IFS="$US" read -r path remote <<<"$entry"
+		if [[ "$dry_run" == true ]]; then
+			report "$DIM" "would pull" "$path"
+			continue
+		fi
+		wait_for_slot
+		pull_repo "$path" "$remote" &
+	done
+	wait
+
+	[[ "$dry_run" == false ]] || return 0
+	print_summary
+}
+
+main "$@"

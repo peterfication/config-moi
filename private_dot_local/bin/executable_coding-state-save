@@ -1,0 +1,261 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+	cat <<'EOF'
+Usage: coding-state-save [options]
+
+Walk the coding folder and write its Git repository and folder layout to a
+YAML file that coding-state-pull can restore from.
+
+Recorded entries (sorted by path, relative to the root):
+  - Git repositories with their remote (origin, else the first remote) and
+    current branch, including repositories nested inside other repositories
+  - Folders that are not a repository and contain no repository, and
+    repositories without any remote (path only, no remote)
+  - Symlinks that sit next to the recorded entries
+
+Submodules are left out; cloning their parent repository brings them back.
+Worktrees are left out too, and so are folders that hold nothing but
+worktrees, and empty folders (a lone .DS_Store counts as empty).
+
+Options:
+  -r, --root DIR     Folder to walk (default: $CODING_STATE_ROOT or ~/coding)
+  -o, --output FILE  YAML file to write (default: $CODING_STATE_FILE or ~/coding.yml)
+  -h, --help         Show this help
+EOF
+}
+
+die() {
+	printf "coding-state-save: %s\n" "$*" >&2
+	exit 1
+}
+
+require_command() {
+	command -v "$1" >/dev/null 2>&1 || die "missing required command: $1"
+}
+
+# Directories that never hold repositories worth recording but are slow to walk.
+PRUNE_NAMES=(
+	node_modules .venv venv __pycache__ .tox .mypy_cache .ruff_cache
+	.pytest_cache .terraform .next .yarn .gradle .direnv .uv-cache
+)
+
+find_git_dirs() {
+	local prune_expr=()
+	local name
+
+	for name in "${PRUNE_NAMES[@]}"; do
+		[[ ${#prune_expr[@]} -eq 0 ]] || prune_expr+=(-o)
+		prune_expr+=(-name "$name")
+	done
+
+	find "$root" \
+		\( -type d \( "${prune_expr[@]}" \) -prune \) -o \
+		\( -name .git -print -prune \) |
+		sed 's#/\.git$##' |
+		sort
+}
+
+# Print a path relative to the root, or unchanged if it lies outside.
+relative_to_root() {
+	local path="$1"
+
+	if [[ "$path" == "$root" ]]; then
+		printf "."
+	elif [[ "$path" == "$root"/* ]]; then
+		printf "%s" "${path#"$root"/}"
+	else
+		printf "%s" "$path"
+	fi
+}
+
+primary_remote_url() {
+	local repo="$1"
+	local first_remote
+
+	if git -C "$repo" remote get-url origin 2>/dev/null; then
+		return
+	fi
+	first_remote="$(git -C "$repo" remote 2>/dev/null | head -n 1)"
+	[[ -n "$first_remote" ]] || return 0
+	git -C "$repo" remote get-url "$first_remote" 2>/dev/null || true
+}
+
+emit_repo() {
+	local repo="$1"
+	local rel_path
+	local superproject
+	local git_dir
+	local common_dir
+	local branch
+	local remote
+
+	rel_path="$(relative_to_root "$repo")"
+
+	# A linked worktree has a .git file pointing into <repo>/.git/worktrees/.
+	# Reading the file also catches worktrees whose main repository is gone.
+	if [[ -f "$repo/.git" ]] && grep -q '/worktrees/' "$repo/.git"; then
+		return
+	fi
+
+	superproject="$(git -C "$repo" rev-parse --show-superproject-working-tree 2>/dev/null || true)"
+	if [[ -n "$superproject" ]]; then
+		return
+	fi
+
+	if ! git_dir="$(git -C "$repo" rev-parse --path-format=absolute --git-dir 2>/dev/null)"; then
+		printf "coding-state-save: skipping broken repository: %s\n" "$rel_path" >&2
+		return
+	fi
+	common_dir="$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)"
+	if [[ "$git_dir" != "$common_dir" ]]; then
+		return
+	fi
+
+	branch="$(git -C "$repo" symbolic-ref --short -q HEAD || true)"
+	remote="$(primary_remote_url "$repo")"
+
+	# Without a remote there is nothing to clone, so the entry is just a folder.
+	if [[ -z "$remote" ]]; then
+		emit_folder "$repo"
+		return
+	fi
+
+	jq -cn \
+		--arg path "$rel_path" \
+		--arg remote "$remote" \
+		--arg branch "$branch" \
+		'{path: $path, remote: $remote, branch: $branch}
+		| with_entries(select(.value != ""))'
+}
+
+# True when a folder holds nothing, or nothing but a Finder .DS_Store file.
+is_empty_folder() {
+	[[ -z "$(find "$1" -mindepth 1 -maxdepth 1 ! -name .DS_Store -print -quit)" ]]
+}
+
+emit_folder() {
+	is_empty_folder "$1" && return 0
+	jq -cn --arg path "$(relative_to_root "$1")" '{path: $path}'
+}
+
+emit_link() {
+	jq -cn \
+		--arg path "$(relative_to_root "$1")" \
+		--arg link "$(readlink "$1")" \
+		'{path: $path, link: $link}'
+}
+
+# Walk the folders that lead to repositories and record everything next to
+# them: symlinks, and folders that hold no repository at all.
+emit_plain_entries() {
+	local -a queue=("$root")
+	local dir
+	local child
+
+	while [[ ${#queue[@]} -gt 0 ]]; do
+		dir="${queue[0]}"
+		queue=("${queue[@]:1}")
+
+		for child in "$dir"/* "$dir"/.*; do
+			[[ -e "$child" || -L "$child" ]] || continue
+			case "${child##*/}" in
+			. | .. | .git) continue ;;
+			esac
+
+			if [[ -L "$child" ]]; then
+				emit_link "$child"
+			elif [[ ! -d "$child" ]]; then
+				continue
+			elif [[ -n "${is_repo[$child]:-}" ]]; then
+				continue
+			elif [[ -n "${leads_to_repo[$child]:-}" ]]; then
+				queue+=("$child")
+			else
+				emit_folder "$child"
+			fi
+		done
+	done
+}
+
+tmp_file=""
+
+main() {
+	local root="${CODING_STATE_ROOT:-$HOME/coding}"
+	local output="${CODING_STATE_FILE:-$HOME/coding.yml}"
+	local display_root
+	local repo
+	local parent
+	local -a repos=()
+	local -A is_repo=()
+	local -A leads_to_repo=()
+
+	while [[ $# -gt 0 ]]; do
+		case "$1" in
+		-r | --root)
+			[[ $# -ge 2 ]] || die "$1 requires a value"
+			root="$2"
+			shift 2
+			;;
+		-o | --output)
+			[[ $# -ge 2 ]] || die "$1 requires a value"
+			output="$2"
+			shift 2
+			;;
+		-h | --help)
+			usage
+			exit 0
+			;;
+		*)
+			die "unknown argument: $1"
+			;;
+		esac
+	done
+
+	require_command git
+	require_command jq
+	require_command yq
+
+	[[ -d "$root" ]] || die "root folder does not exist: $root"
+	root="$(cd "$root" && pwd -P)"
+
+	mapfile -t repos < <(find_git_dirs)
+	for repo in "${repos[@]}"; do
+		is_repo["$repo"]=1
+		parent="$repo"
+		while [[ "$parent" != "$root" && "$parent" == "$root"/* ]]; do
+			leads_to_repo["$parent"]=1
+			parent="$(dirname "$parent")"
+		done
+	done
+
+	if [[ "$root" == "$HOME"/* ]]; then
+		# shellcheck disable=SC2088 # a literal ~ keeps the file portable
+		display_root="~/${root#"$HOME"/}"
+	else
+		display_root="$root"
+	fi
+
+	tmp_file="$(mktemp "${output}.XXXXXX")"
+	trap 'rm -f "$tmp_file"' EXIT
+
+	{
+		printf "# Generated by coding-state-save. Restore with coding-state-pull.\n"
+		{
+			for repo in "${repos[@]}"; do
+				[[ "$repo" != "$root" ]] || continue
+				emit_repo "$repo"
+			done
+			emit_plain_entries
+		} |
+			jq -s --arg root "$display_root" '{root: $root, entries: sort_by(.path)}' |
+			yq -P -o yaml '.'
+	} >"$tmp_file"
+	mv "$tmp_file" "$output"
+
+	printf "Wrote %s entries to %s\n" \
+		"$(yq '.entries | length' "$output")" "$output"
+}
+
+main "$@"
