@@ -46,7 +46,7 @@ refresh_command="while sleep \"\${TMUX_SWITCH_SESSION_REFRESH_INTERVAL:-1}\"; do
 
 selected=$(
 	list_sessions |
-		fzf-tmux -p 100%,100% -- \
+		fzf --popup=100%,100% \
 			--header '[Switch session]' \
 			--delimiter='\t' \
 			--with-nth=1,2 \
