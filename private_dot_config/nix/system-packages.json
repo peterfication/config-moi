@@ -92,6 +92,10 @@
     "version": "29.9.3"
   },
   {
+    "name": "dotnet-runtime-wrapped",
+    "version": "10.0.15"
+  },
+  {
     "name": "duckdb",
     "version": "1.5.5"
   },

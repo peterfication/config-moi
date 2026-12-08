@@ -24,6 +24,7 @@ with pkgs; [
   pkgsUnstable.delta # https://github.com/dandavison/delta
   direnv # https://github.com/direnv/direnv
   docker
+  dotnet-runtime_10
   duckdb # https://github.com/duckdb/duckdb
   e2fsprogs # https://e2fsprogs.sourceforge.net/ mkfs.ext4 for the OpenShell VM driver
   eza # https://github.com/eza-community/eza
