@@ -4,7 +4,9 @@ vim.g.lazyvim_picker = "telescope"
 vim.g.lazyvim_python_lsp = "ty"
 
 vim.filetype.add({
+  extension = { log = "log" },
   pattern = {
+    [".*%.log%.%d+"] = "log",
     [".*/delta/config"] = "gitconfig",
     [".*/private_dot_config/git/config"] = "gitconfig",
     [".*/git/config%.private.*"] = "gitconfig",
