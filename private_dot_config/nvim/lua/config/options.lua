@@ -3,6 +3,10 @@
 vim.g.lazyvim_picker = "telescope"
 vim.g.lazyvim_python_lsp = "ty"
 
+-- LazyVim overrides Neovim's native <C-l> (:h CTRL-L-default) with window navigation.
+-- Save the native mapping here (before LazyVim's keymaps load) so keymaps.lua can restore it.
+vim.g.native_ctrl_l_mapping = vim.fn.maparg("<C-L>", "n", false, true)
+
 vim.filetype.add({
   extension = { log = "log" },
   pattern = {
