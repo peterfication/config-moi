@@ -393,43 +393,49 @@ url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.2/lazygi
 url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/646837778"
 
 [[tools."github:kackerx/sqlmux"]]
-version = "0.10.0"
+version = "0.12.0"
 backend = "github:kackerx/sqlmux"
 
 [tools."github:kackerx/sqlmux"."platforms.linux-arm64"]
-checksum = "sha256:95f0f2cad8e5f17cba7d9e0b70d92b6de9922ac345e02fd5f80e999840552a1c"
-url = "https://github.com/kackerx/sqlmux/releases/download/v0.10.0/sqlmux_0.10.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/723932318"
+checksum = "sha256:a134541855fdd46f8841648b947812e18d6bec75cbf1e24788844de7df0f262e"
+checksum_source = "mise-versions"
+url = "https://github.com/kackerx/sqlmux/releases/download/v0.12.0/sqlmux_0.12.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/791454972"
 
 [tools."github:kackerx/sqlmux"."platforms.linux-arm64-musl"]
-checksum = "sha256:95f0f2cad8e5f17cba7d9e0b70d92b6de9922ac345e02fd5f80e999840552a1c"
-url = "https://github.com/kackerx/sqlmux/releases/download/v0.10.0/sqlmux_0.10.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/723932318"
+checksum = "sha256:a134541855fdd46f8841648b947812e18d6bec75cbf1e24788844de7df0f262e"
+checksum_source = "mise-versions"
+url = "https://github.com/kackerx/sqlmux/releases/download/v0.12.0/sqlmux_0.12.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/791454972"
 
 [tools."github:kackerx/sqlmux"."platforms.linux-x64"]
-checksum = "sha256:344c0903cdf69b7890bae44837d413d5a1e762d72ccb27555e7151c7e4af566d"
-url = "https://github.com/kackerx/sqlmux/releases/download/v0.10.0/sqlmux_0.10.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/723932313"
+checksum = "sha256:eec4a9107672472bf9d27c6ef9983639c81a6c7b6a58ab589868854ca8358cb4"
+checksum_source = "mise-versions"
+url = "https://github.com/kackerx/sqlmux/releases/download/v0.12.0/sqlmux_0.12.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/791454974"
 
 [tools."github:kackerx/sqlmux"."platforms.linux-x64-musl"]
-checksum = "sha256:344c0903cdf69b7890bae44837d413d5a1e762d72ccb27555e7151c7e4af566d"
-url = "https://github.com/kackerx/sqlmux/releases/download/v0.10.0/sqlmux_0.10.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/723932313"
+checksum = "sha256:eec4a9107672472bf9d27c6ef9983639c81a6c7b6a58ab589868854ca8358cb4"
+checksum_source = "mise-versions"
+url = "https://github.com/kackerx/sqlmux/releases/download/v0.12.0/sqlmux_0.12.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/791454974"
 
 [tools."github:kackerx/sqlmux"."platforms.macos-arm64"]
-checksum = "sha256:bf28c13e9e8712c04fda732fea3b3ed3025074a38a0b5b0fdd1806063e88daaf"
-url = "https://github.com/kackerx/sqlmux/releases/download/v0.10.0/sqlmux_0.10.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/723932359"
+checksum = "sha256:95bf007bdd2e7966b696880555159d70c1c200258767ed2169c3bc7ad4e11dea"
+url = "https://github.com/kackerx/sqlmux/releases/download/v0.12.0/sqlmux_0.12.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/791454975"
 
 [tools."github:kackerx/sqlmux"."platforms.macos-x64"]
-checksum = "sha256:6329f9874f1e957afa0adb803b15d37bed81b652d82860ef0f9d542b246434c2"
-url = "https://github.com/kackerx/sqlmux/releases/download/v0.10.0/sqlmux_0.10.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/723932363"
+checksum = "sha256:0020f095b2c43eb90d507f72d2c1e8f894ba313608694bbd138ace8a7b83e995"
+checksum_source = "mise-versions"
+url = "https://github.com/kackerx/sqlmux/releases/download/v0.12.0/sqlmux_0.12.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/791454973"
 
 [tools."github:kackerx/sqlmux"."platforms.windows-x64"]
-checksum = "sha256:585dc9db42423b1f8c0b24652d6384087489d8e5edf78b64c7c1961554450caf"
-url = "https://github.com/kackerx/sqlmux/releases/download/v0.10.0/sqlmux_0.10.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/723932309"
+checksum = "sha256:e092bb5361e3142f10db929ae4f5c85f9c76ac7e6cba7ed4cc3607f7e93e0260"
+checksum_source = "mise-versions"
+url = "https://github.com/kackerx/sqlmux/releases/download/v0.12.0/sqlmux_0.12.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/kackerx/sqlmux/releases/assets/791455049"
 
 [[tools."github:kopecmaciej/vi-sql"]]
 version = "0.4.0"
