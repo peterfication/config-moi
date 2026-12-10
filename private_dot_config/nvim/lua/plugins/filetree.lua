@@ -64,6 +64,12 @@ return {
     "nvim-neo-tree/neo-tree.nvim",
     init = function()
       local group = vim.api.nvim_create_augroup("NeoTreeFilenameDisplay", { clear = true })
+      vim.api.nvim_create_autocmd("TabEnter", {
+        group = group,
+        callback = function()
+          LazyVim.root.cache = {}
+        end,
+      })
       vim.api.nvim_create_autocmd({ "CursorMoved", "BufEnter", "WinEnter", "VimResized" }, {
         group = group,
         callback = update_filename,
@@ -79,6 +85,7 @@ return {
       filesystem = {
         window = {
           mappings = {
+            ["g."] = { "set_project_root", desc = "Set project root (tab)" },
             ["o"] = "system_open",
             ["YY"] = "copy_file_name",
             ["YP"] = "copy_file_path",
@@ -86,6 +93,12 @@ return {
           },
         },
         commands = {
+          set_project_root = function(state)
+            require("neo-tree.sources.filesystem.commands").set_root(state)
+            vim.cmd.tcd(state.path)
+            vim.t.project_root = state.path
+            LazyVim.root.cache = {}
+          end,
           system_open = function(state)
             local node = state.tree:get_node()
             local path = node:get_id()
