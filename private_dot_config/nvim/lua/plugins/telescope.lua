@@ -63,10 +63,18 @@ return {
                   end
                 end
                 vim.fn.jobstart({
+                  -- Terminal image viewer command
                   "catimg",
                   -- "viu",
-                  filepath, -- Terminal image viewer command
+                  filepath,
                 }, { on_stdout = send_output, stdout_buffered = true, pty = true })
+                -- vim.fn.jobstart({
+                --   -- Terminal image viewer command
+                --   "chafa",
+                --   "--format=symbols",
+                --   "--animate=off",
+                --   filepath,
+                -- }, { on_stdout = send_output, stdout_buffered = true, pty = true })
               else
                 require("telescope.previewers.utils").set_preview_message(
                   bufnr,

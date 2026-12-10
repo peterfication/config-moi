@@ -17,6 +17,8 @@ with pkgs; [
   arp-scan # https://github.com/royhills/arp-scan
   bat # https://github.com/sharkdp/bat
   bitwarden-cli # https://github.com/bitwarden/clients
+  catimg # https://github.com/posva/catimg
+  chafa # https://github.com/hpjansson/chafa
   chezmoi # https://www.chezmoi.io
   colima # https://github.com/abiosoft/colima
   csvlens # https://github.com/ys-l/csvlens
