@@ -1,0 +1,15 @@
+# See https://github.com/kackerx/sqlmux/blob/main/docs/keys.md
+
+[keys.normal]
+"<C-w>h" = "pane.focus.left"
+"<C-w>j" = "pane.focus.down"
+"<C-w>k" = "pane.focus.up"
+"<C-w>l" = "pane.focus.right"
+"<Leader>fT" = "palette.tab"
+"<Leader>ft" = "palette.table"
+"<Leader>fc" = "palette.command"
+"<Leader>ff" = "palette.open"
+"<Leader>qn" = "query.new"
+
+[keys.query]
+"<C-g>" = "query.external"
