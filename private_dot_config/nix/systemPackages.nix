@@ -51,6 +51,7 @@ with pkgs; [
   luarocks # https://github.com/luarocks/luarocks
   mergiraf # https://mergiraf.org
   pkgsUnstable.mise # https://github.com/jdx/mise
+  mpv # https://github.com/mpv-player/mpv
   ncftp # https://www.ncftp.com/ncftp/
   natscli # https://nats.io/
   nats-server # https://nats.io/
