@@ -4,7 +4,7 @@
 
 # Select console output line with CTRL+b + TAB
 set -g @plugin 'laktak/extrakto'
-set -g @extrakto_filter_order "line"
+set -g @extrakto_filter_order "path line"
 set -g @extrakto_grab_area "full"
 set -g @extrakto_history_limit "100"
 
