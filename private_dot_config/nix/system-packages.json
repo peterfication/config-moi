@@ -8,6 +8,10 @@
     "version": "2.42.0"
   },
   {
+    "name": "aerc",
+    "version": "0.22.1"
+  },
+  {
     "name": "aerospace",
     "version": "0.21.3-Beta"
   },

@@ -14,6 +14,7 @@ with pkgs; [
 
   pkgsUnstable.aerospace # https://github.com/nikitabobko/AeroSpace
   age # https://github.com/FiloSottile/age
+  aerc # https://aerc-mail.org/
   arp-scan # https://github.com/royhills/arp-scan
   bat # https://github.com/sharkdp/bat
   bitwarden-cli # https://github.com/bitwarden/clients
