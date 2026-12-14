@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Usage: hdmi-capture
+# Requires macOS, ffmpeg, mpv, and a connected USB3 video capture device.
+# Finds the first USB3 video device and opens it at 1920x1080, 60 fps without
+# audio. Logs the selected device and shell-escaped commands to stderr.
+# Capture runs through ffmpeg because mpv's direct AVFoundation input can treat
+# temporary gaps between frames as fatal errors. Raw frames are copied through
+# a NUT pipe without encoding; mpv uses low-latency playback with caching off.
+set -euo pipefail
+
+log_command() {
+	printf 'hdmi-capture: running' >&2
+	printf ' %q' "$@" >&2
+	printf '\n' >&2
+}
+
+# Device listing is written to stderr and normally exits with an error.
+ffmpeg_command=(ffmpeg -f avfoundation -list_devices true -i "")
+log_command "${ffmpeg_command[@]}"
+devices=$("${ffmpeg_command[@]}" 2>&1 || true)
+
+# Restrict matching to video devices: audio devices have their own indices.
+video_device=$(printf '%s\n' "$devices" | awk '
+  /AVFoundation video devices:/ { video = 1; next }
+  /AVFoundation audio devices:/ { video = 0 }
+  video && tolower($0) ~ /usb3/ && match($0, /\[[0-9]+\]/) {
+    index_value = substr($0, RSTART + 1, RLENGTH - 2)
+    name = substr($0, RSTART + RLENGTH)
+    sub(/^[[:space:]]+/, "", name)
+    print index_value "\t" name
+    exit
+  }
+')
+
+if [[ -z "$video_device" ]]; then
+	printf 'hdmi-capture: no USB3 video capture device found.\n' >&2
+	exit 1
+fi
+
+IFS=$'\t' read -r video_index video_name <<<"$video_device"
+printf 'hdmi-capture: using video device [%s] %s\n' "$video_index" "$video_name" >&2
+
+# Request a supported pixel format rather than AVFoundation's yuv420p default.
+capture_command=(
+	ffmpeg -hide_banner -loglevel warning -nostdin
+	-f avfoundation -pixel_format uyvy422
+	-video_size 1920x1080 -framerate 60 -i "${video_index}:none"
+	-an -c:v copy -f nut -
+)
+mpv_command=(
+	mpv -
+	--profile=low-latency
+	--untimed
+	--cache=no
+)
+log_command "${capture_command[@]}"
+log_command "${mpv_command[@]}"
+"${capture_command[@]}" | "${mpv_command[@]}"
