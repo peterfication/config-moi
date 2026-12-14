@@ -7,3 +7,5 @@ password_dice_generate() {
   echo "bw generate --passphrase --words 4 --separator "-""
   bw generate --passphrase --words 4 --separator "-"
 }
+
+export OP_BIOMETRIC_UNLOCK_ENABLED=true
